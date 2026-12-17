@@ -1,8 +1,10 @@
+import os
+
 from playwright.sync_api import Page, expect
 
-BASE_URL = "https://practicesoftwaretesting.com"
-PLIERS_ID = "01MA289D5TE6XE1H181Q2ZMY68"
-HAMMER_ID = "01MA289D6A6NR2DEE66SN51FHT"
+BASE_URL = os.getenv("TOOLSHOP_BASE_URL", "https://practicesoftwaretesting.com")
+PLIERS_ID = os.getenv("TOOLSHOP_PLIERS_ID", "01MA289D5TE6XE1H181Q2ZMY68")
+HAMMER_ID = os.getenv("TOOLSHOP_HAMMER_ID", "01MA289D6A6NR2DEE66SN51FHT")
 
 
 def open_cart_with_pliers_and_hammer(page: Page):

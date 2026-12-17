@@ -1,6 +1,6 @@
 # Toolshop cart QA case study
 
-Independent practice on [Toolshop](https://practicesoftwaretesting.com/), an [open-source application built for testing practice](https://github.com/testsmith-io/practice-software-testing).
+Independent practice on [Toolshop](https://practicesoftwaretesting.com/), a [source-available application built for testing practice](https://github.com/testsmith-io/practice-software-testing).
 
 The study checks whether the cart keeps product identity, quantity, and subtotal consistent as a shopper adds, updates, and removes items. The workflow ends at the cart.
 
@@ -21,7 +21,7 @@ python -m playwright install chromium
 python -m pytest tests/test_cart.py -v --browser chromium
 ```
 
-The tests use the hosted Toolshop practice site and two existing catalog products. A change in product availability or unit price can affect the result.
+Local runs default to the hosted practice site. Private CI starts a fresh Toolshop Sprint 5 stack pinned to revision `c78f7ed6bb0bd30ad1b3cbd91c5193210f404d1b`. It seeds the stock catalog and resolves the two product IDs by name and expected price before running the same browser assertions. Toolshop upstream source is checked out only on the runner. [Upstream license](https://github.com/testsmith-io/practice-software-testing/blob/c78f7ed6bb0bd30ad1b3cbd91c5193210f404d1b/LICENSE)
 
 ## Verify the first GitHub Actions run
 
