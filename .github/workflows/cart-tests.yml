@@ -47,8 +47,19 @@ jobs:
           done
           "${compose[@]}" exec -T laravel-api php artisan migrate:fresh --seed --force
           curl --fail --silent --show-error --max-time 5 http://localhost:8091/status
-          curl --fail --silent --show-error --output /dev/null --max-time 5 \
-            --retry 50 --retry-delay 5 --retry-connrefused http://localhost:4200
+          # Docker can accept connections before Angular starts listening.
+          ui_ready=false
+          for attempt in {1..60}; do
+            if curl --fail --silent --output /dev/null --max-time 5 http://localhost:4200; then
+              ui_ready=true
+              break
+            fi
+            sleep 5
+          done
+          if [[ "$ui_ready" != true ]]; then
+            echo 'Toolshop UI did not become ready'
+            exit 1
+          fi
 
           # Toolshop generates new product IDs each time it seeds the database.
           pliers_id=$("${compose[@]}" exec -T mariadb mysql -uroot -proot -Nse \
