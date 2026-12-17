@@ -61,22 +61,14 @@ jobs:
             exit 1
           fi
 
-          # Toolshop generates new product IDs each time it seeds the database.
-          pliers_id=$("${compose[@]}" exec -T mariadb mysql -uroot -proot -Nse \
-            "SELECT id FROM toolshop.products WHERE name = 'Slip Joint Pliers' AND price = 9.17")
-          hammer_id=$("${compose[@]}" exec -T mariadb mysql -uroot -proot -Nse \
-            "SELECT id FROM toolshop.products WHERE name = 'Thor Hammer' AND price = 11.14")
-          [[ "$pliers_id" =~ ^[[:alnum:]]{26}$ && "$hammer_id" =~ ^[[:alnum:]]{26}$ && "$pliers_id" != "$hammer_id" ]]
-          {
-            echo 'TOOLSHOP_BASE_URL=http://localhost:4200'
-            echo "TOOLSHOP_PLIERS_ID=$pliers_id"
-            echo "TOOLSHOP_HAMMER_ID=$hammer_id"
-          } >> "$GITHUB_ENV"
-      - name: Show Toolshop logs on failure
+      - name: Show Toolshop startup logs on failure
         if: failure()
         working-directory: toolshop-upstream
         run: docker compose -f docker-compose.yml logs --tail=80
       - name: Run cart tests
+        env:
+          TOOLSHOP_BASE_URL: http://localhost:4200
+          TOOLSHOP_API_URL: http://localhost:8091
         run: python -m pytest tests/test_cart.py -v --browser chromium --tracing=retain-on-failure --junitxml=test-results/junit.xml
       - name: Upload test results
         if: ${{ !cancelled() && hashFiles('test-results/junit.xml') != '' }}

@@ -1,6 +1,6 @@
 # Cart test design
 
-These 12 cases are drafts. The first personal run will confirm available controls, data and observed behavior. Use A and B for two available products with different unit prices, a and b. Start each case from an empty cart unless its setup says otherwise. Compare amounts in the displayed currency and keep cart subtotal separate from any fees.
+The scope covers the hosted Toolshop cart from adding products through removing them. Use Slip Joint Pliers (A, $9.17) and Thor Hammer (B, $11.14). Start with a fresh browser context for each case. Compare the cart total before shipping or payment. The whole-unit and same-session persistence rules are case-study expectations.
 
 | ID | Setup and action | Expected cart behavior | Risk |
 | --- | --- | --- | --- |
@@ -17,4 +17,4 @@ These 12 cases are drafts. The first personal run will confirm available control
 | CART-11 | Choose two products with non-whole unit prices and add one of each. | The displayed subtotal equals the exact sum of the displayed unit prices at the currency precision. | Rounding or formatting discrepancy |
 | CART-12 | Add A with quantity 3 through the product page if supported. | Cart contains three units of A and subtotal is 3a. | Product-page quantity ignored on add |
 
-CART-04 and CART-08 are the first Playwright candidates. Evaluate CART-09 after the manual run. Record an unsupported interaction with the reason, then revise the case to match the target and the risk it was intended to cover.
+All 12 case IDs map to [Playwright tests](../tests/test_cart.py). See the [execution report](test-results.md) for actual outcomes and the [project status](status.md) for the CI limitation.
