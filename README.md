@@ -4,12 +4,15 @@ Independent practice on [Toolshop](https://practicesoftwaretesting.com/), a [sou
 
 The study checks whether the cart keeps product identity, quantity, and subtotal consistent as a shopper adds, updates, and removes items. The workflow ends at the cart.
 
+## Start with the open defect
+
+A targeted retest reproduced CART-06. The quantity field still displayed `1.5` after Toolshop returned HTTP 422 and said the quantity must be an integer. The defect report includes a sanitized excerpt and reproduction steps. [CART-BUG-01](docs/defects/CART-BUG-01.md)
+
 ## Evidence
 
 - [Cart test design](docs/test-cases.md) maps 12 scenarios to Playwright checks.
 - The owner reported three passing baseline steps. The displayed subtotal matched the prediction after adding two products ($20.31), increasing the first quantity ($29.48), and removing the second product ($18.34).
 - On 2026-12-17, the owner reran both [Playwright tests](tests/test_cart.py) in headed Google Chrome on Linux with Python 3.14.4 and pytest-playwright 0.10.0. CART-04 and CART-08 both passed. Pytest reported a deprecation warning about the dependency’s `base_url` fixture.
-
 - The [execution report](docs/test-results.md) records results for the full suite. The [project status](docs/status.md) records the hosted CI limitation.
 
 For a repeatable run, start with an empty cart and select two available products with different displayed unit prices. Record the browser, date, site version if shown, and the product names and prices. Calculate the expected subtotal before each action.

@@ -24,3 +24,7 @@ The full run produced **10 passed and 2 failed**. One failure came from the test
 | CART-12 | Pass | Adding three pliers from the product page produced quantity 3 and $27.51 total. |
 
 Require CART-06 to pass after correcting the UI behavior before declaring the scoped quantity validation ready. Review the [CI status](status.md) separately.
+
+## Targeted CART-06 retest
+
+Codex reran CART-06 locally in headless Google Chrome on Linux on 2026-12-18. The targeted run reported one failure and eleven deselections. It reproduced HTTP 422 and the quantity field retaining `1.5`. See the sanitized [defect evidence](defects/CART-BUG-01.md).
