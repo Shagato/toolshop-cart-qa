@@ -16,5 +16,8 @@ The scope covers the hosted Toolshop cart from adding products through removing 
 | CART-10 | Put A and B in the cart, refresh in the same session. | Confirm the intended persistence rule. Under a same-session persistence rule, the same lines, quantities and subtotal return. | Cart state lost or duplicated after refresh |
 | CART-11 | Choose two products with non-whole unit prices and add one of each. | The displayed subtotal equals the exact sum of the displayed unit prices at the currency precision. | Rounding or formatting discrepancy |
 | CART-12 | Add A with quantity 3 through the product page if supported. | Cart contains three units of A and subtotal is 3a. | Product-page quantity ignored on add |
+| CART-13 | Add one A. Enter 1.5 and read the same cart from its API after the update response. | Update returns HTTP 422 with a quantity validation error. The saved cart still has only A at quantity 1. | Rejected edit persists in cart state |
+| CART-14 | Add one A. Enter 1.5, wait for rejection, then refresh. | The page shows the last accepted quantity of 1 and a $9.17 cart total. | Reload restores an invalid pending value |
+| CART-15 | Add one A. Enter 1.5, wait for rejection, then enter 2 without refreshing. | The update succeeds. The UI and saved cart agree on quantity 2 and the UI total is $18.34. | A rejected edit prevents recovery with valid input |
 
-All 12 case IDs map to [Playwright tests](../tests/test_cart.py). See the [execution report](test-results.md) for actual outcomes and the [project status](status.md) for the CI limitation.
+All 15 case IDs map to [Playwright tests](../tests/test_cart.py). See the [execution report](test-results.md) for actual outcomes and the [project status](status.md) for the CI limitation.

@@ -1,4 +1,5 @@
 import os
+from urllib.parse import urlsplit
 
 from playwright.sync_api import Page, expect
 
@@ -175,3 +176,80 @@ def test_cart_12_add_three_from_product_page(page: Page):
     open_cart(page)
     expect(quantity_field(page)).to_have_value("3")
     expect_total(page, "$27.51")
+
+
+
+def open_single_pliers_cart(page: Page):
+    add_product(page, PLIERS)
+    carts_url = f"{API_URL}/carts/"
+
+    def is_cart_read(response):
+        parsed = urlsplit(response.url)
+        url_without_query = parsed._replace(query="", fragment="").geturl()
+        return (
+            response.request.method == "GET"
+            and url_without_query.startswith(carts_url)
+            and "/" not in url_without_query.removeprefix(carts_url)
+            and bool(url_without_query.removeprefix(carts_url))
+        )
+
+    with page.expect_response(is_cart_read) as cart_read:
+        open_cart(page)
+
+    expect(quantity_field(page)).to_have_value("1")
+    expect_total(page, "$9.17")
+    response = cart_read.value
+    assert response.ok, f"Initial cart read returned HTTP {response.status}"
+    return response.url
+
+
+def change_quantity_with_response(page: Page, cart_url: str, quantity: str):
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "PUT"
+            and response.url == f"{cart_url}/product/quantity"
+        )
+    ) as update:
+        change_quantity(page, quantity)
+    return update.value
+
+
+def test_cart_13_rejected_fraction_keeps_saved_quantity(page: Page):
+    cart_url = open_single_pliers_cart(page)
+    response = change_quantity_with_response(page, cart_url, "1.5")
+    assert response.status == 422
+    assert "quantity" in response.json()["errors"]
+
+    saved = page.request.get(cart_url)
+    expect(saved).to_be_ok()
+    assert [
+        (item["product"]["name"], item["quantity"]) for item in saved.json()["cart_items"]
+    ] == [(PLIERS, 1)]
+
+
+def test_cart_14_refresh_restores_last_accepted_quantity(page: Page):
+    cart_url = open_single_pliers_cart(page)
+    response = change_quantity_with_response(page, cart_url, "1.5")
+    assert response.status == 422
+
+    page.reload()
+
+    expect(quantity_field(page)).to_have_value("1")
+    expect_total(page, "$9.17")
+
+
+def test_cart_15_whole_quantity_recovers_after_rejected_fraction(page: Page):
+    cart_url = open_single_pliers_cart(page)
+    rejected = change_quantity_with_response(page, cart_url, "1.5")
+    assert rejected.status == 422
+
+    accepted = change_quantity_with_response(page, cart_url, "2")
+    assert accepted.ok, f"Valid quantity update returned HTTP {accepted.status}"
+    expect(quantity_field(page)).to_have_value("2")
+    expect_total(page, "$18.34")
+
+    saved = page.request.get(cart_url)
+    expect(saved).to_be_ok()
+    assert [
+        (item["product"]["name"], item["quantity"]) for item in saved.json()["cart_items"]
+    ] == [(PLIERS, 2)]

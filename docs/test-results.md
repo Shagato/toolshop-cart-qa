@@ -28,3 +28,24 @@ Require CART-06 to pass after correcting the UI behavior before declaring the sc
 ## Targeted CART-06 retest
 
 Codex reran CART-06 locally in headless Google Chrome on Linux on 2026-12-18. The targeted run reported one failure and eleven deselections. It reproduced HTTP 422 and the quantity field retaining `1.5`. See the sanitized [defect evidence](defects/CART-BUG-01.md).
+
+## Saved-state follow-up
+
+Codex ran all 15 cases in headless Google Chrome on Linux on 2026-12-18 using Python 3.14.4 and pytest-playwright 0.10.0. The first run reported **11 passed and 4 failed**. CART-06 reproduced the display defect. Traces showed three setup failures before the intended assertions. CART-11 received HTTP 500 on the cart read. CART-12 received HTTP 422 with “The selected product id is invalid.” CART-13 received HTTP 404 on the product API read. The underlying cause of those setup errors was not established.
+
+A targeted rerun of CART-11, CART-12, and CART-13 in fresh browser contexts passed all three. The **combined verdict was 14 passed and 1 failed across the full run and targeted rerun**. Pytest reported the existing dependency deprecation warning.
+
+| New case | Observed result |
+| --- | --- |
+| CART-13 | After the update returned HTTP 422, a GET of the same cart still showed one Slip Joint Pliers. Passed on targeted rerun. |
+| CART-14 | Refresh restored quantity 1 and the $9.17 cart total. Passed in the full run. |
+| CART-15 | Entering 2 after the rejected edit succeeded without refreshing. The UI showed quantity 2 and $18.34, and the cart API returned quantity 2. Passed in the full run. |
+
+The original UI defect remains open. These checks establish saved cart behavior for the tested session. Order submission stays outside the study. [Defect report](defects/CART-BUG-01.md)
+
+Reproduce from the repo root in an installed environment:
+
+```bash
+python -m pytest tests/test_cart.py -v --browser-channel chrome
+python -m pytest tests/test_cart.py -v --browser-channel chrome -k 'cart_11 or cart_12 or cart_13'
+```
